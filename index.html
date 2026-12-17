@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BloodLink — Emergency Blood Donor Matching (CSE 315 Group 6)</title>
+<style>
+:root{--r:#d62839;--r2:#8f1d2c;--bg:#f6f4f5;--c:#fff;--t:#1f1a1c;--m:#6d6468;--l:#e8e2e4;--ok:#1b8a5a;--w:#c47f00;--bl:#2459c5}
+@media(prefers-color-scheme:dark){:root{--bg:#161214;--c:#211b1e;--t:#f3eef0;--m:#a99da2;--l:#362d31}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--t)}
+header{background:linear-gradient(120deg,var(--r2),var(--r));color:#fff;padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #0003}
+.logo{font-weight:800;font-size:20px;display:flex;gap:8px;align-items:center;margin-right:auto}
+header select,header button{background:#ffffff26;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+header option{color:#000}
+nav{display:flex;gap:6px;padding:10px 20px;overflow-x:auto;background:var(--c);border-bottom:1px solid var(--l)}
+nav button{border:0;background:none;color:var(--m);padding:8px 14px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--r);color:#fff}
+main{max-width:1000px;margin:20px auto;padding:0 16px 60px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px #0001}
+h1{margin:0 0 4px;font-size:26px}h2{margin:0 0 12px;font-size:18px}.sub{color:var(--m);margin:0 0 16px}
+.hero{background:linear-gradient(135deg,var(--r2),var(--r) 60%,#ff6b6b);color:#fff;border:0}.hero .sub{color:#ffe5e8}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stat{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:14px}.stat b{font-size:28px;color:var(--r);display:block}.stat span{color:var(--m);font-size:13px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--l);border-radius:10px;background:var(--bg);color:var(--t);font:inherit}
+input:focus,select:focus{outline:2px solid var(--r);border-color:transparent}
+.f{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.btn{background:var(--r);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}.btn:hover{background:var(--r2)}
+.btn.s{background:var(--bg);color:var(--t);border:1px solid var(--l)}.btn.g{background:var(--ok)}.btn.sm{padding:6px 12px;font-size:13px}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--l);color:var(--m)}
+.chip.Available,.chip.Fulfilled,.chip.Accepted,.chip.Verified{background:#1b8a5a22;color:var(--ok)}
+.chip.Unavailable,.chip.Cancelled,.chip.Declined,.chip.Rejected{background:#d6283922;color:var(--r)}
+.chip.Matching,.chip.Alerted,.chip.Pending,.chip.Open{background:#c47f0022;color:var(--w)}.chip.Matched{background:#2459c522;color:var(--bl)}
+.err{background:#d6283918;color:var(--r);border:1px solid #d6283955;border-radius:10px;padding:10px 14px;margin:12px 0}
+.ok{background:#1b8a5a18;color:var(--ok);border:1px solid #1b8a5a55;border-radius:10px;padding:10px 14px;margin:12px 0}
+.note{background:#c47f0018;color:var(--w);border-radius:10px;padding:8px 14px;font-size:13px;margin-bottom:16px}
+.steps{display:flex;margin:14px 0;gap:4px}.steps i{flex:1;text-align:center;font-style:normal;font-size:12px;font-weight:700;padding:6px 2px;border-radius:8px;background:var(--bg);color:var(--m)}
+.steps i.d{background:#1b8a5a22;color:var(--ok)}.steps i.c{background:var(--r);color:#fff}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--l);flex-wrap:wrap}
+.row:first-of-type{border-top:0}.m{color:var(--m);font-size:13px}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--l);font-size:14px}th{font-size:12px;color:var(--m);border:0}
+.log{font:12px/1.6 ui-monospace,Consolas,monospace;color:var(--m);max-height:200px;overflow:auto}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 20px;border-radius:999px;z-index:9;opacity:0;transition:.3s;pointer-events:none}.toast.show{opacity:1}
+.hide{display:none}.big{font-size:44px}
+
+body{background:radial-gradient(900px 400px at 85% -50px,#d6283928,transparent),var(--bg)}
+.card{transition:.2s;animation:in .35s both}.card:hover{box-shadow:0 8px 24px #0000001a;transform:translateY(-1px)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.hero{position:relative;overflow:hidden;padding:32px}.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:#ffffff1f}
+.hero:before{content:"";position:absolute;right:90px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:#ffffff14}
+.hero h1{font-size:34px;position:relative}.hero .sub,.hero .acts{position:relative;max-width:560px}
+.av{width:44px;height:44px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--r2),#ff6b6b);color:#fff;display:grid;place-items:center;font-weight:800;box-shadow:0 3px 8px #d6283955}
+.who{display:flex;gap:12px;align-items:center}
+.feat{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:16px 0}
+.feat div{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:18px}.feat b{display:block;font-size:16px;margin:6px 0 2px}.feat span{color:var(--m);font-size:13px}.feat i{font-style:normal;font-size:28px}
+.stat{border-top:4px solid var(--r)}
+.steps i{position:relative;border:1px solid var(--l)}.steps i.c{box-shadow:0 4px 10px #d6283955;border-color:var(--r)}
+.btn{transition:.15s;box-shadow:0 2px 6px #d6283933}.btn:hover{transform:translateY(-1px)}.btn.s,.btn.s:hover{box-shadow:none}
+nav{position:sticky;top:58px;z-index:4}
+.toast{box-shadow:0 8px 24px #0005}
+
+/* v3 polish */
+:root{--r:#e11d48;--r2:#9f1239;--bg:#f7f3f4;--l:#ece4e7;--sh:0 10px 30px -12px #9f123940}
+header{background:linear-gradient(115deg,#7f1029,#c81e45 55%,#f0566e);backdrop-filter:blur(8px)}
+.logo{letter-spacing:.3px;font-size:21px}.logo svg{filter:drop-shadow(0 2px 4px #0005)}
+nav{justify-content:center;background:#ffffffd9;backdrop-filter:blur(10px);border-bottom:0;box-shadow:0 6px 18px -12px #0003}
+nav button{transition:.2s}nav button:hover{background:#e11d4814;color:var(--r)}
+nav button.on{background:linear-gradient(135deg,var(--r2),var(--r));box-shadow:0 6px 14px -4px #e11d4888}
+.card{border-radius:20px;box-shadow:var(--sh);border-color:transparent}
+h1{letter-spacing:-.3px}h2{font-size:17px}
+label{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--m)}
+input,select{border-radius:12px;padding:11px 13px;background:var(--c);border:1.5px solid var(--l);transition:.15s}
+input:hover,select:hover{border-color:#e11d4866}input:focus,select:focus{outline:0;border-color:var(--r);box-shadow:0 0 0 4px #e11d4822}
+.btn{background:linear-gradient(135deg,var(--r),var(--r2));border-radius:12px;padding:11px 20px;box-shadow:0 8px 18px -8px #e11d48cc}
+.btn.g{background:linear-gradient(135deg,#22a06b,#157a50);box-shadow:0 8px 18px -8px #157a50cc}
+.btn.s{background:var(--c)}.btn.s:hover{border-color:var(--r);color:var(--r)}
+.hero{background:linear-gradient(135deg,#7f1029,#d6203f 55%,#ff7a85);box-shadow:0 24px 50px -20px #9f1239aa;padding:38px}
+.hero .big{display:inline-block;animation:fl 3s ease-in-out infinite;filter:drop-shadow(0 8px 10px #0004)}
+@keyframes fl{50%{transform:translateY(-8px)}}
+.hero .btn.s{background:#fff;color:var(--r2);border:0;box-shadow:0 8px 20px -8px #0006}
+.feat div{border-radius:18px;box-shadow:var(--sh);border-color:transparent;transition:.2s}.feat div:hover{transform:translateY(-3px)}
+.feat i{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#e11d4814;margin-bottom:6px}
+.stat{border-radius:18px;box-shadow:var(--sh);border:0;border-top:4px solid var(--r)}.stat b{font-size:32px;background:linear-gradient(135deg,var(--r2),var(--r));-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{padding:3px 11px;letter-spacing:.2px}.chip:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.chip.Matching:before,.chip.Alerted:before{animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.2}}
+.steps{gap:6px}.steps i{border-radius:10px;padding:8px 2px}.steps i.d:before{content:"✓ "}
+.steps i.c{background:linear-gradient(135deg,var(--r2),var(--r))}
+.row{padding:14px 0}.row:hover{background:#e11d4806}
+[data-id]{border-left:5px solid var(--r)}
+.av{width:46px;height:46px;font-size:15px;background:linear-gradient(135deg,#9f1239,#fb7185);box-shadow:0 6px 14px -4px #e11d48aa;border:2px solid #fff}
+tr:hover td{background:#e11d4808}th{text-transform:uppercase;letter-spacing:.6px}
+.err,.ok,.note{border-radius:14px}
+.toast{background:linear-gradient(135deg,#1f1a1c,#3a2b31)}
+header label{color:#ffffffd0;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600}
+footer{text-align:center;color:var(--m);font-size:12px;padding:0 16px 30px}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#e11d4855;border-radius:9px}
+@media(prefers-color-scheme:dark){nav{background:#211b1ed9}.btn.s,input,select{background:var(--c)}}
+</style></head><body>
+<header>
+ <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#fff" d="M12 2C8 8 5 11.5 5 15a7 7 0 0014 0c0-3.500-3-7-7-13z"/></svg>BloodLink</div>
+ <label style="margin:0;font-weight:500">Demo role <select id="role"><option value="requester">Requester / Hospital</option><option value="donor">Donor</option><option value="admin">Platform admin</option></select></label>
+ <button id="lang">বাংলা</button>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<footer>BloodLink prototype · CSE 315 Group 6 · all data fictional, OTP/SMS/GPS simulated</footer><div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const ELIG=120,RADII=[3,8,15,30],TOPN=3,OTP='123456',GROUPS=['A+','A-','B+','B-','O+','O-','AB+','AB-'];
+const AREAS={Savar:[0,0],Ashulia:[5,6],Mirpur:[14,-4],Uttara:[17,6],Dhanmondi:[20,-8],Gulshan:[22,2],Gazipur:[24,22],Narayanganj:[30,-14]};
+const TODAY=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=n=>iso(new Date(TODAY()-n*864e5));
+const days=s=>Math.round((TODAY()-new Date(s+'T00:00:00'))/864e5);
+const dist=(a,b)=>Math.hypot(AREAS[a][0]-AREAS[b][0],AREAS[a][1]-AREAS[b][1]);
+const mask=p=>p.slice(0,3)+'•••••'+p.slice(-3);
+const S={role:'requester',view:'home',actor:'D1',bn:0,n:9,seq:101,pend:null,msg:{},
+ donors:[['D1','Tanvir (demo)','A+','01700000001','Mirpur',150],['D2','Nusrat (demo)','A+','01700000002','Uttara',30],['D3','Sabbir (demo)','O+','01700000003','Savar',200],['D4','Mim (demo)','B+','01700000004','Dhanmondi',140],['D5','Arif (demo)','A+','01700000005','Gazipur',300],['D6','Lamia (demo)','O-','01700000006','Gulshan',125],['D7','Rakib (demo)','A+','01700000007','Narayanganj',400],['D8','Sadia (demo)','AB+','01700000008','Ashulia',180]].map(([id,name,group,phone,area,a])=>({id,name,group,phone,area,last:ago(a),blocked:0})),
+ hosp:[{id:'H1',name:'Central Hospital (sample)',area:'Dhanmondi',st:'Verified'},{id:'H2',name:'City Medical (sample)',area:'Mirpur',st:'Verified'},{id:'H3',name:'Sample Medical College',area:'Uttara',st:'Pending'}],
+ reqs:[],audit:[]};
+const elig=d=>!d.blocked&&days(d.last)>=ELIG;
+const logA=m=>S.audit.unshift(new Date().toLocaleTimeString()+'  '+m);
+const dn=id=>S.donors.find(d=>d.id===id), hn=id=>S.hosp.find(h=>h.id===id);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t.k);t.k=setTimeout(()=>t.classList.remove('show'),2600)}
+const NAV={requester:['home','reg','req','inbox','my','admin'],donor:['home','reg','req','inbox','my','admin'],admin:['home','reg','req','inbox','my','admin']};
+const LBL={home:['Home','হোম'],reg:['Register donor','ডোনার নিবন্ধন'],req:['Post request','রক্তের অনুরোধ'],inbox:['Donor inbox','ডোনার ইনবক্স'],my:['My requests','আমার অনুরোধ'],admin:['Admin 🔒','অ্যাডমিন 🔒']};
+const T=(e,b)=>S.bn?b:e;
+/* ---------- matching logic ---------- */
+function pool(r){const h=hn(r.h);return S.donors.filter(d=>d.group===r.group&&elig(d)&&!r.m.some(m=>m.d===d.id)).map(d=>({d,km:dist(h.area,d.area)})).sort((a,b)=>a.km-b.km)}
+function alertMore(r,n){let g=0;
+ while(g<n){const c=pool(r).filter(x=>x.km<=RADII[r.ri]);
+  if(c.length){const x=c[0];r.m.push({d:x.d.id,km:+x.km.toFixed(1),s:'Alerted'});r.log.push(`SMS/push alert sent to donor ${x.d.id} (${x.km.toFixed(1)} km)`);g++}
+  else if(r.ri<RADII.length-1){r.ri++;r.log.push('No donor in range: radius expanded to '+RADII[r.ri]+' km')}else break}
+ if(r.m.some(m=>m.s==='Alerted'))r.status='Matching';else if(!r.m.some(m=>m.s==='Accepted')){r.status='Open';r.log.push('No eligible donor at maximum radius: admin notified');logA(r.id+': no donor found, admin notified')}}
+function respond(rid,did,act){const r=S.reqs.find(x=>x.id===rid),m=r.m.find(x=>x.d===did);
+ if(r.status!=='Matching'||m.s!=='Alerted'){m.s='Closed';toast('This request is already matched or cancelled');return}
+ if(act==='accept'){m.s='Accepted';r.status='Matched';r.donor=did;r.m.forEach(x=>{if(x.s==='Alerted')x.s='Closed'});r.log.push(`Donor ${did} accepted: contact revealed to requester`);logA(`${r.id}: donor ${did} accepted`)}
+ else{m.s='Declined';r.log.push(`Donor ${did} ${act==='noreply'?'did not reply (treated as decline)':'declined'}: trying next donor`);alertMore(r,1)}}
+function confirmDon(r){if(r.status!=='Matched'){toast('Only a Matched request can be confirmed');return}
+ r.status='Fulfilled';dn(r.donor).last=iso(TODAY());r.log.push('Donation confirmed: request Fulfilled, donor set Unavailable');logA(r.id+' fulfilled')}
+function cancelReq(r){r.status='Cancelled';r.m.forEach(x=>{if(x.s==='Alerted')x.s='Closed'});r.log.push('Cancelled by requester: alerts stopped')}
+/* ---------- forms ---------- */
+function regSubmit(){const v=k=>$('#'+k).value.trim(),e=[];
+ if(v('rn').length<2)e.push('Enter the full name');
+ if(!/^01[3-9]\d{8}$/.test(v('rp')))e.push('Phone must be a valid 11-digit Bangladeshi mobile number (01XXXXXXXXX)');
+ if(!v('rl')||v('rl')>iso(TODAY()))e.push('Last donation date is required and cannot be in the future');
+ if(S.donors.some(d=>d.phone===v('rp')))e.push('This phone is already registered: please log in instead');
+ S.msg.reg=e;if(!e.length){S.pend={name:v('rn'),group:v('rg'),phone:v('rp'),area:v('ra'),last:v('rl')};S.msg.otp=''}draw()}
+function otpCheck(){if($('#otp').value.trim()!==OTP){S.msg.otp='Wrong or expired OTP: retry or resend';return draw()}
+ const d={id:'D'+S.n++,...S.pend,blocked:0};S.donors.push(d);S.pend=null;S.msg.done=d.id;S.msg.reg=[];logA('Donor '+d.id+' registered');draw()}
+function reqSubmit(){const v=k=>$('#'+k).value,e=[],u=+v('qu'),h=hn(v('qh')),now=new Date();
+ if(!(u>=1))e.push('Units must be at least 1');
+ if(!v('qt')||new Date(v('qt'))<=now)e.push('Needed-by time must be in the future');
+ if(v('qy')==='Hospital'&&h.st!=='Verified')e.push('This hospital is not verified yet: hospital requests are blocked');
+ S.msg.req=e;if(e.length)return draw();
+ const r={id:'REQ-'+S.seq++,group:v('qg'),units:u,h:h.id,by:v('qt'),urg:v('qr'),type:v('qy'),status:'Matching',ri:0,m:[],log:['Request saved as Open and matching started'],donor:null};
+ S.reqs.unshift(r);alertMore(r,TOPN);logA(r.id+' posted');S.view='my';toast('Request posted: '+r.status);draw()}
+/* ---------- views ---------- */
+const opts=(a,sel)=>a.map(x=>`<option${x===sel?' selected':''}>${x}</option>`).join('');
+const E=a=>a.length?`<div class="err" role="alert">${a.map(x=>'• '+x).join('<br>')}</div>`:'';
+const chip=s=>`<span class="chip ${s}">${s}</span>`;
+function home(){const av=S.donors.filter(elig).length,op=S.reqs.filter(r=>['Matching','Open','Matched'].includes(r.status)).length;
+ return `<div class="card hero"><div class="big">🩸</div><h1 data-b="জরুরি রক্ত, দ্রুত ডোনার">Urgent blood, matched fast</h1><p class="sub">Post a request, alert nearby eligible donors of the same blood group, confirm the donation and track the status until fulfilled.</p><div class="acts"><button class="btn s" data-go="req">Post an urgent request</button><button class="btn s" data-go="reg">Become a donor</button></div></div>
+ <div class="feat"><div><i>📝</i><b>1. Register</b><span>Donors join with OTP and instant eligibility check.</span></div><div><i>📍</i><b>2. Match</b><span>Same group, eligible, nearest first, radius expands.</span></div><div><i>✅</i><b>3. Confirm</b><span>Contact shared only after acceptance, status tracked.</span></div></div><div class="grid" style="margin-bottom:16px"><div class="stat"><b>${S.donors.length}</b><span>Registered donors</span></div><div class="stat"><b>${av}</b><span>Eligible now (≥${ELIG} days)</span></div><div class="stat"><b>${op}</b><span>Active requests</span></div><div class="stat"><b>${S.reqs.filter(r=>r.status==='Fulfilled').length}</b><span>Fulfilled</span></div></div>`}
+function reg(){if(S.msg.done){const d=dn(S.msg.done),n=days(d.last);return `<div class="card"><h1>Registration complete</h1><p>${d.name} · ${d.group} · ${d.area}</p><p>${chip(elig(d)?'Available':'Unavailable')} ${elig(d)?'You can receive alerts.':`Eligible again in ${ELIG-n} days (${n} days since last donation).`}</p><button class="btn" data-act="regnew">Register another donor</button></div>`}
+ if(S.pend)return `<div class="card"><h1>Verify phone</h1><p class="sub">Simulated SMS sent to ${mask(S.pend.phone)}. Demo OTP: <b>${OTP}</b></p><label>6-digit OTP</label><input id="otp" maxlength="6" inputmode="numeric">${S.msg.otp?`<div class="err">${S.msg.otp}</div>`:''}<div class="acts"><button class="btn" data-act="otp">Verify</button><button class="btn s" data-act="resend">Resend</button></div></div>`;
+ return `<div class="card"><h1 data-b="ডোনার নিবন্ধন">Donor registration</h1><p class="sub">Create a donor profile and check eligibility (${ELIG}-day rule, configurable assumption).</p><div class="f"><div><label>Full name</label><input id="rn" placeholder="Sample Donor"></div><div><label>Phone</label><input id="rp" placeholder="01XXXXXXXXX" inputmode="numeric"></div><div><label>Blood group</label><select id="rg">${opts(GROUPS)}</select></div><div><label>Area</label><select id="ra">${opts(Object.keys(AREAS))}</select></div><div><label>Last donation date</label><input id="rl" type="date" max="${iso(TODAY())}"></div></div>${E(S.msg.reg||[])}<div class="acts"><button class="btn" data-act="reg">Verify with OTP</button></div></div>`}
+function req(){const dt=new Date(Date.now()+864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+ return `<div class="card"><h1 data-b="জরুরি রক্তের অনুরোধ">Post a blood request</h1><p class="sub">Enter patient need; eligible donors of the same group are ranked by distance from the hospital.</p><div class="f"><div><label>Requester type</label><select id="qy"><option>Patient family</option><option>Hospital</option></select></div><div><label>Blood group</label><select id="qg">${opts(GROUPS,'A+')}</select></div><div><label>Units</label><input id="qu" type="number" value="1"></div><div><label>Hospital</label><select id="qh">${S.hosp.map(h=>`<option value="${h.id}">${h.name} ${h.st==='Verified'?'✔':'⏳'}</option>`).join('')}</select></div><div><label>Urgency</label><select id="qr"><option>Emergency</option><option>Within 24 hours</option><option>Planned</option></select></div><div><label>Needed by</label><input id="qt" type="datetime-local" value="${dt}"></div></div>${E(S.msg.req||[])}<div class="acts"><button class="btn" data-act="req">Find eligible donors</button></div></div>`}
+function inbox(){const d=dn(S.actor),al=S.reqs.flatMap(r=>r.m.filter(m=>m.d===d.id&&m.s==='Alerted').map(m=>({r,m})));
+ return `<div class="card"><h1 data-b="ডোনার ইনবক্স">Donor inbox</h1><p class="sub">Simulated push/SMS alerts. Minimal info is shown before acceptance.</p><label>Acting as donor</label><select id="actor">${S.donors.map(x=>`<option value="${x.id}"${x.id===S.actor?' selected':''}>${x.id} · ${x.name} · ${x.group}</option>`).join('')}</select><p>${chip(elig(d)?'Available':'Unavailable')} <span class="m">${days(d.last)} days since last donation</span></p></div>
+ <div class="card"><h2>Alerts</h2>${al.length?al.map(({r})=>`<div class="row"><div class="who"><div class="av">${r.group}</div><div><b>${r.group} blood needed · ${r.units} unit(s)</b><div class="m">${hn(r.h).name} · ${r.urg} · by ${r.by.replace('T',' ')}</div></div></div><div class="acts"><button class="btn g sm" data-act="accept" data-r="${r.id}">Accept</button><button class="btn s sm" data-act="decline" data-r="${r.id}">Decline</button><button class="btn s sm" data-act="noreply" data-r="${r.id}">No reply</button></div></div>`).join(''):'<p class="m">No active alerts for this donor.</p>'}</div>`}
+function my(){return `<h1 data-b="আমার অনুরোধ">My requests</h1><p class="sub">Track status from Open to Fulfilled.</p>`+(S.reqs.length?S.reqs.map(r=>{const fl=['Open','Matching','Matched','Fulfilled'],ix=fl.indexOf(r.status),h=hn(r.h);
+ return `<div class="card" data-id="${r.id}"><div class="row" style="border:0;padding:0"><h2 style="margin:0">${r.id} · ${r.group} × ${r.units}</h2>${chip(r.status)}</div><div class="m">${h.name} · ${r.urg} · by ${r.by.replace('T',' ')} · radius ${RADII[r.ri]} km</div>
+ <div class="steps">${ix<0?`<i class="c">${r.status}</i>`:fl.map((s,i)=>`<i class="${i<ix?'d':i===ix?'c':''}">${s}</i>`).join('')}</div>
+ ${r.m.map(m=>{const d=dn(m.d),rev=r.donor===m.d;return `<div class="row"><div class="who"><div class="av">${d.group}</div><div><b>${rev?d.name:'Donor '+m.d}</b> · ${d.group} · ${rev?d.area:'area hidden'} · ${m.km} km<div class="m">${rev?'📞 '+d.phone:'Phone hidden until accepted: '+mask(d.phone)}</div></div></div>${chip(m.s)}</div>`}).join('')||'<p class="m">No donors alerted yet.</p>'}
+ <div class="acts">${r.status==='Matched'?`<button class="btn g" data-act="confirm" data-r="${r.id}">Confirm donation</button>`:''}${['Matching','Open'].includes(r.status)&&r.ri<RADII.length-1?`<button class="btn s" data-act="expand" data-r="${r.id}">Expand radius</button>`:''}${['Matching','Open','Matched'].includes(r.status)?`<button class="btn s" data-act="cancel" data-r="${r.id}">Cancel request</button>`:''}</div>
+ <details><summary class="m">Timeline</summary><div class="log">${r.log.map((l,i)=>(i+1)+'. '+l).join('<br>')}</div></details></div>`}).join(''):`<div class="card"><p class="m">No requests yet. Post one from “Post request”.</p></div>`)}
+function admin(){if(S.role!=='admin')return `<div class="card"><div class="big">🔒</div><h1>Access denied</h1><p class="sub">Only platform administrators can open this page. Switch the demo role to “Platform admin”.</p></div>`;
+ return `<h1 data-b="অ্যাডমিন ড্যাশবোর্ড">Admin dashboard</h1><p class="sub">Verify hospitals, manage users, review the audit log.</p>
+ <div class="card"><h2>Hospital verification</h2>${S.hosp.map(h=>`<div class="row"><div><b>${h.name}</b><div class="m">${h.area}</div></div><div class="acts">${chip(h.st)}${h.st!=='Verified'?`<button class="btn g sm" data-act="vh" data-r="${h.id}">Verify</button>`:''}${h.st==='Pending'?`<button class="btn s sm" data-act="rh" data-r="${h.id}">Reject</button>`:''}</div></div>`).join('')}</div>
+ <div class="card"><h2>Donors</h2><table><tr><th>ID</th><th>Name</th><th>Group</th><th>Area</th><th>Status</th><th></th></tr>${S.donors.map(d=>`<tr><td>${d.id}</td><td>${d.name}</td><td>${d.group}</td><td>${d.area}</td><td>${chip(d.blocked?'Rejected':elig(d)?'Available':'Unavailable')}</td><td><button class="btn s sm" data-act="blk" data-r="${d.id}">${d.blocked?'Unblock':'Block'}</button></td></tr>`).join('')}</table></div>
+ <div class="card"><h2>All requests</h2>${S.reqs.length?`<table>${S.reqs.map(r=>`<tr><td>${r.id}</td><td>${r.group}×${r.units}</td><td>${hn(r.h).name}</td><td>${chip(r.status)}</td></tr>`).join('')}</table>`:'<p class="m">None</p>'}</div>
+ <div class="card"><h2>Audit log</h2><div class="log" id="audit">${S.audit.join('<br>')||'No events yet'}</div></div>`}
+const V={home,reg,req,inbox,my,admin};
+function draw(){$('#nav').innerHTML=NAV[S.role].map(k=>`<button class="${k===S.view?'on':''}" data-go="${k}" data-b="${LBL[k][1]}">${LBL[k][0]}</button>`).join('');
+ $('#main').innerHTML=V[S.view]();$('#lang').textContent=S.bn?'English':'বাংলা';
+ document.querySelectorAll('[data-b]').forEach(e=>{if(!e.dataset.e)e.dataset.e=e.textContent;e.textContent=S.bn?e.dataset.b:e.dataset.e})}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-act]');if(!t)return;
+ if(t.dataset.go){S.view=t.dataset.go;if(S.view==='reg'){S.msg.done=null;S.pend=null}if(S.view==='admin'&&S.role!=='admin')logA('Access denied: non-admin opened admin page');return draw()}
+ const a=t.dataset.act,id=t.dataset.r,r=S.reqs.find(x=>x.id===id);
+ if(a==='reg')return regSubmit();if(a==='otp')return otpCheck();if(a==='resend'){toast('OTP resent (simulated)');return}
+ if(a==='regnew'){S.msg.done=null;return draw()}if(a==='req')return reqSubmit();
+ if(['accept','decline','noreply'].includes(a))respond(id,S.actor,a);
+ if(a==='confirm')confirmDon(r);if(a==='cancel')cancelReq(r);
+ if(a==='expand'){r.ri++;r.log.push('Radius expanded to '+RADII[r.ri]+' km');alertMore(r,TOPN)}
+ if(a==='vh'||a==='rh'){const h=hn(id);h.st=a==='vh'?'Verified':'Rejected';logA(`Hospital ${h.name} ${h.st} by admin`)}
+ if(a==='blk'){const d=dn(id);d.blocked=d.blocked?0:1;logA(`Donor ${id} ${d.blocked?'blocked':'unblocked'} by admin`)}
+ draw()});
+document.addEventListener('change',e=>{if(e.target.id==='actor'){S.actor=e.target.value;draw()}if(e.target.id==='role'){S.role=e.target.value;draw()}});
+$('#role').onchange=e=>{S.role=e.target.value;draw()};$('#lang').onclick=()=>{S.bn^=1;draw()};
+draw();
+</script></body></html>
